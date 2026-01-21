@@ -1,0 +1,1061 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铁矿石冶炼计算器（双模式）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(50, 50, 93, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07);
+            width: 100%;
+            max-width: 550px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 26px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        /* 新设计的标签页样式 */
+        .tabs-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .tabs-header {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 18px 15px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            color: #6c757d;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tab-btn.active {
+            color: white;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .tab-btn:not(.active):hover {
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+        
+        .tab-icon {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .tab-label {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .tab-description {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 3px;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .input-label-icon {
+            margin-right: 10px;
+            font-size: 18px;
+            width: 30px;
+            text-align: center;
+            color: #3498db;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 5px 15px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .input-wrapper:focus-within {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background: white;
+        }
+        
+        .input-wrapper input, .input-wrapper select {
+            flex: 1;
+            padding: 15px 5px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            color: #2c3e50;
+            outline: none;
+        }
+        
+        .unit {
+            margin-left: 10px;
+            font-weight: 600;
+            color: #7f8c8d;
+            min-width: 30px;
+            font-size: 15px;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 25px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            margin-top: 20px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 6px solid;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .result-card.iron {
+            border-left-color: #3498db;
+        }
+        
+        .result-card.co2 {
+            border-left-color: #2ecc71;
+        }
+        
+        .result-card.saving {
+            border-left-color: #f39c12;
+        }
+        
+        .result-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed rgba(0,0,0,0.1);
+        }
+        
+        .result-card-icon {
+            font-size: 28px;
+            margin-right: 15px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .result-card.iron .result-card-icon {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        .result-card.co2 .result-card-icon {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        
+        .result-card.saving .result-card-icon {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+        
+        .result-card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .result-card-subtitle {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .result-value {
+            font-size: 36px;
+            font-weight: 800;
+            text-align: center;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+        
+        .result-details {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f2f6;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #5a6268;
+        }
+        
+        .detail-value {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .comparison-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border-top: 4px solid;
+            transition: transform 0.3s;
+        }
+        
+        .comparison-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .comparison-item:nth-child(1) { border-top-color: #3498db; }
+        .comparison-item:nth-child(2) { border-top-color: #2ecc71; }
+        .comparison-item:nth-child(3) { border-top-color: #f39c12; }
+        .comparison-item:nth-child(4) { border-top-color: #9b59b6; }
+        
+        .comparison-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .comparison-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+        
+        .note-box {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffecb3 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 5px solid #f39c12;
+        }
+        
+        .note-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #e67e22;
+            font-weight: 700;
+            font-size: 17px;
+        }
+        
+        .note-title i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .note-text {
+            color: #8a6d3b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #e9ecef;
+            color: #95a5a6;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .tab-btn {
+                padding: 15px 10px;
+                font-size: 15px;
+            }
+            
+            .tab-icon {
+                font-size: 20px;
+            }
+            
+            .result-value {
+                font-size: 30px;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-wrapper {
+                padding: 5px 10px;
+            }
+        }
+        
+        /* 新增加的样式 - 活跃标签页指示器 */
+        .tab-indicator {
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            height: 4px;
+            width: 50%;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        /* 标签页1激活时，指示器在左侧 */
+        .tab1-active ~ .tab-indicator {
+            left: 0;
+        }
+        
+        /* 标签页2激活时，指示器在右侧 */
+        .tab2-active ~ .tab-indicator {
+            left: 50%;
+        }
+    </style>
+    <!-- 添加图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="calculator">
+        <h1><i class="fas fa-industry"></i> 铁矿石冶炼计算器</h1>
+        <div class="subtitle">双模式计算 - 产铁排放与节能减排效益分析</div>
+        
+        <!-- 重新设计的标签页导航 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-btn active" id="tabBtn1" data-tab="tab1">
+                    <i class="fas fa-calculator tab-icon"></i>
+                    <span class="tab-label">产铁与排放</span>
+                    <span class="tab-description">正向计算模式</span>
+                </button>
+                
+                <button class="tab-btn" id="tabBtn2" data-tab="tab2">
+                    <i class="fas fa-leaf tab-icon"></i>
+                    <span class="tab-label">减排与节约</span>
+                    <span class="tab-description">逆向计算模式</span>
+                </button>
+                
+                <!-- 动态指示器 -->
+                <div class="tab-indicator"></div>
+            </div>
+            
+            <!-- 标签页1内容：产铁与排放计算 -->
+            <div id="tab1" class="tab-content active">
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-mountain input-label-icon"></i>
+                        选择铁矿石类型
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="oreType1">
+                            <option value="hematite">赤铁矿 (Fe₂O₃) - 含铁率70%</option>
+                            <option value="magnetite" selected>磁铁矿 (Fe₃O₄) - 含铁率72%</option>
+                            <option value="limonite">褐铁矿 (Fe₂O₃·nH₂O) - 含铁率60%</option>
+                            <option value="siderite">菱铁矿 (FeCO₃) - 含铁率48%</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-weight input-label-icon"></i>
+                        输入铁矿石质量
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="number" id="mass" placeholder="例如：100" min="0.1" step="0.1" value="100">
+                        <span class="unit">吨</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-cogs input-label-icon"></i>
+                        选择冶炼工艺
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="process1">
+                            <option value="blast_furnace">高炉炼铁 (传统工艺)</option>
+                            <option value="direct_reduction">直接还原法 (较环保)</option>
+                            <option value="electric_furnace">电炉炼铁 (最环保)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button id="calculateBtn1" class="calculate-btn">
+                    <i class="fas fa-bolt"></i>
+                    计算产铁量与CO₂排放
+                </button>
+                
+                <div class="result-section" id="resultSection1" style="display: none;">
+                    <!-- 产铁量结果卡片 -->
+                    <div class="result-card iron">
+                        <div class="result-card-header">
+                            <div class="result-card-icon">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <div>
+                                <div class="result-card-title">产铁量计算结果</div>
+                                <div class="result-card-subtitle">基于输入参数的理论估算</div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-value" id="ironResult">0 吨</div>
+                        
+                        <div class="result-details" id="ironDetails">
+                            <!-- 产铁量详细计算结果将在这里显示 -->
+                        </div>
+                    </div>
+                    
+                    <!-- CO₂排放结果卡片 -->
+                    <div class="result-card co2">
+                        <div class="result-card-header">
+                            <div class="result-card-icon">
+                                <i class="fas fa-smog"></i>
+                            </div>
+                            <div>
+                                <div class="result-card-title">CO₂排放量估算</div>
+                                <div class="result-card-subtitle">冶炼过程的环境影响</div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-value" id="co2Result">0 吨</div>
+                        
+                        <div class="result-details" id="co2Details">
+                            <!-- CO₂排放量详细计算结果将在这里显示 -->
+                        </div>
+                        
+                        <div class="note-box">
+                            <div class="note-title">
+                                <i class="fas fa-lightbulb"></i>
+                                环保提示
+                            </div>
+                            <div class="note-text" id="co2NoteText">
+                                计算结果基于行业平均数据。采用电炉炼铁或碳捕捉技术可显著降低CO₂排放。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 标签页2内容：CO₂减排与节约 -->
+            <div id="tab2" class="tab-content">
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-mountain input-label-icon"></i>
+                        选择铁矿石类型
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="oreType2">
+                            <option value="hematite">赤铁矿 (Fe₂O₃) - 含铁率70%</option>
+                            <option value="magnetite" selected>磁铁矿 (Fe₃O₄) - 含铁率72%</option>
+                            <option value="limonite">褐铁矿 (Fe₂O₃·nH₂O) - 含铁率60%</option>
+                            <option value="siderite">菱铁矿 (FeCO₃) - 含铁率48%</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-cogs input-label-icon"></i>
+                        选择冶炼工艺
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="process2">
+                            <option value="blast_furnace">高炉炼铁 (传统工艺)</option>
+                            <option value="direct_reduction">直接还原法 (较环保)</option>
+                            <option value="electric_furnace">电炉炼铁 (最环保)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-leaf input-label-icon" style="color: #27ae60;"></i>
+                        输入CO₂减排目标
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="number" id="co2Reduction" placeholder="例如：10" min="0.1" step="0.1" value="10">
+                        <span class="unit">吨</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <i class="fas fa-chart-line input-label-icon"></i>
+                        选择减排技术
+                    </div>
+                    <div class="input-wrapper">
+                        <select id="improvementType">
+                            <option value="process_improvement">工艺改进 (提高效率)</option>
+                            <option value="energy_saving">能源节约 (降低能耗)</option>
+                            <option value="carbon_capture">碳捕捉技术 (捕获CO₂)</option>
+                            <option value="recycling">废钢回收利用</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button id="calculateBtn2" class="calculate-btn">
+                    <i class="fas fa-tree"></i>
+                    计算节约的铁矿石量
+                </button>
+                
+                <div class="result-section" id="resultSection2" style="display: none;">
+                    <!-- 资源节约结果卡片 -->
+                    <div class="result-card saving">
+                        <div class="result-card-header">
+                            <div class="result-card-icon">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div>
+                                <div class="result-card-title">资源节约计算结果</div>
+                                <div class="result-card-subtitle">CO₂减排带来的资源效益</div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-value" id="savingResult">0 吨</div>
+                        
+                        <div class="result-details" id="savingDetails">
+                            <!-- 节约量详细计算结果将在这里显示 -->
+                        </div>
+                        
+                        <div class="comparison-grid" id="comparisonContainer">
+                            <!-- 对比数据将在这里显示 -->
+                        </div>
+                        
+                        <div class="note-box">
+                            <div class="note-title">
+                                <i class="fas fa-trophy"></i>
+                                节能减排效益
+                            </div>
+                            <div class="note-text" id="savingNoteText">
+                                通过CO₂减排带来的资源节约和环境效益。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><i class="fas fa-info-circle"></i> 计算结果为理论估算值，实际生产可能有所不同</p>
+            <p>数据更新日期: 2023年11月 | 版本: 3.0 | 双模式计算系统</p>
+        </div>
+    </div>
+
+    <script>
+        // 定义矿石数据 - 含铁率和CO₂排放系数
+        const oreData = {
+            hematite: {  // 赤铁矿
+                name: "赤铁矿",
+                ironContent: 0.70,
+                co2Factor: 1.65
+            },
+            magnetite: {  // 磁铁矿
+                name: "磁铁矿",
+                ironContent: 0.72,
+                co2Factor: 1.60
+            },
+            limonite: {  // 褐铁矿
+                name: "褐铁矿",
+                ironContent: 0.60,
+                co2Factor: 1.70
+            },
+            siderite: {  // 菱铁矿
+                name: "菱铁矿",
+                ironContent: 0.48,
+                co2Factor: 2.20
+            }
+        };
+        
+        // 定义工艺数据
+        const processData = {
+            blast_furnace: {
+                name: "高炉炼铁",
+                efficiency: 0.95,
+                co2Multiplier: 1.0,
+                improvementFactor: 1.0
+            },
+            direct_reduction: {
+                name: "直接还原法",
+                efficiency: 0.92,
+                co2Multiplier: 0.7,
+                improvementFactor: 0.8
+            },
+            electric_furnace: {
+                name: "电炉炼铁",
+                efficiency: 0.96,
+                co2Multiplier: 0.3,
+                improvementFactor: 0.5
+            }
+        };
+        
+        // 定义减排方式数据
+        const improvementData = {
+            process_improvement: {
+                name: "工艺改进",
+                description: "通过优化工艺参数提高能源利用效率",
+                factor: 0.9,
+                icon: "fas fa-cogs"
+            },
+            energy_saving: {
+                name: "能源节约",
+                description: "采用节能设备和管理措施",
+                factor: 0.85,
+                icon: "fas fa-bolt"
+            },
+            carbon_capture: {
+                name: "碳捕捉技术",
+                description: "捕获和存储CO₂排放",
+                factor: 0.6,
+                icon: "fas fa-filter"
+            },
+            recycling: {
+                name: "废钢回收利用",
+                description: "使用废钢替代部分铁矿石",
+                factor: 0.3,
+                icon: "fas fa-recycle"
+            }
+        };
+        
+        // 标签页切换功能
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签的active类
+                document.querySelectorAll('.tab-btn').forEach(t => {
+                    t.classList.remove('active');
+                    t.classList.remove('tab1-active');
+                    t.classList.remove('tab2-active');
+                });
+                
+                // 隐藏所有内容
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // 激活当前标签
+                this.classList.add('active');
+                
+                // 添加特殊类用于指示器定位
+                const tabId = this.getAttribute('data-tab');
+                if (tabId === 'tab1') {
+                    this.classList.add('tab1-active');
+                } else if (tabId === 'tab2') {
+                    this.classList.add('tab2-active');
+                }
+                
+                // 显示对应内容
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // 标签页1元素
+        const oreTypeSelect1 = document.getElementById('oreType1');
+        const massInput = document.getElementById('mass');
+        const processSelect1 = document.getElementById('process1');
+        const calculateBtn1 = document.getElementById('calculateBtn1');
+        const resultSection1 = document.getElementById('resultSection1');
+        const ironResult = document.getElementById('ironResult');
+        const ironDetails = document.getElementById('ironDetails');
+        const co2Result = document.getElementById('co2Result');
+        const co2Details = document.getElementById('co2Details');
+        const co2NoteText = document.getElementById('co2NoteText');
+        
+        // 标签页2元素
+        const oreTypeSelect2 = document.getElementById('oreType2');
+        const processSelect2 = document.getElementById('process2');
+        const co2ReductionInput = document.getElementById('co2Reduction');
+        const improvementSelect = document.getElementById('improvementType');
+        const calculateBtn2 = document.getElementById('calculateBtn2');
+        const resultSection2 = document.getElementById('resultSection2');
+        const savingResult = document.getElementById('savingResult');
+        const savingDetails = document.getElementById('savingDetails');
+        const comparisonContainer = document.getElementById('comparisonContainer');
+        const savingNoteText = document.getElementById('savingNoteText');
+        
+        // 标签页1计算函数
+        function calculateProduction() {
+            try {
+                const oreType = oreTypeSelect1.value;
+                const mass = parseFloat(massInput.value);
+                const processType = processSelect1.value;
+                
+                if (isNaN(mass) || mass <= 0) {
+                    alert('请输入有效的矿石质量（大于0的数字）');
+                    return;
+                }
+                
+                const ore = oreData[oreType];
+                const process = processData[processType];
+                
+                // 计算产铁量
+                const theoreticalIron = mass * ore.ironContent;
+                const actualIron = theoreticalIron * process.efficiency;
+                
+                // 计算CO₂排放量
+                const baseCO2 = actualIron * ore.co2Factor;
+                const actualCO2 = baseCO2 * process.co2Multiplier;
+                
+                // 显示产铁量结果
+                ironResult.textContent = `${actualIron.toFixed(2)} 吨`;
+                
+                // 显示产铁量详细信息
+                ironDetails.innerHTML = `
+                    <div class="detail-row">
+                        <span class="detail-label">矿石类型：</span>
+                        <span class="detail-value">${ore.name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">矿石质量：</span>
+                        <span class="detail-value">${mass.toFixed(2)} 吨</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">含铁率：</span>
+                        <span class="detail-value">${(ore.ironContent * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">理论产铁量：</span>
+                        <span class="detail-value">${theoreticalIron.toFixed(2)} 吨</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">冶炼效率：</span>
+                        <span class="detail-value">${(process.efficiency * 100).toFixed(0)}%</span>
+                    </div>
+                    <div class="detail-row" style="border-bottom: none; font-weight: 800; color: #3498db;">
+                        <span class="detail-label">实际产铁量：</span>
+                        <span class="detail-value">${actualIron.toFixed(2)} 吨</span>
+                    </div>
+                `;
+                
+                // 显示CO₂排放结果
+                co2Result.textContent = `${actualCO2.toFixed(2)} 吨`;
+                
+                // 显示CO₂排放详细信息
+                co2Details.innerHTML = `
+                    <div class="detail-row">
+                        <span class="detail-label">冶炼工艺：</span>
+                        <span class="detail-value">${process.name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">产铁量：</span>
+                        <span class="detail-value">${actualIron.toFixed(2)} 吨</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">矿石CO₂系数：</span>
+                        <span class="detail-value">${ore.co2Factor.toFixed(2)} 吨CO₂/吨铁</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">工艺调整系数：</span>
+                        <span class="detail-value">${process.co2Multiplier.toFixed(2)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">基础CO₂排放：</span>
+                        <span class="detail-value">${baseCO2.toFixed(2)} 吨</span>
+                    </div>
+                    <div class="detail-row" style="border-bottom: none; font-weight: 800; color: #e74c3c;">
+                        <span class="detail-label">估算总CO₂排放：</span>
+                        <span class="detail-value">${actualCO2.toFixed(2)} 吨</span>
+                    </div>
+                `;
+                
+                // 更新环保提示
+                co2NoteText.textContent = getCO2Note(actualCO2);
+                
+                // 显示结果区域
+                resultSection1.style.display = 'block';
+                
+            } catch (error) {
+                alert('计算过程中出现错误，请检查输入值');
+                console.error(error);
+            }
+        }
+        
+        // 标签页2计算函数
+        function calculateSavings() {
+            try {
+                const oreType = oreTypeSelect2.value;
+                const processType = processSelect2.value;
+                const co2Reduction = parseFloat(co2ReductionInput.value);
+                const improvementType = improvementSelect.value;
+                
+                if (isNaN(co2Reduction) || co2Reduction <= 0) {
+                    alert('请输入有效的CO₂减排量（大于0的数字）');
+                    return;
+                }
+                
+                const ore = oreData[oreType];
+                const process = processData[processType];
+                const improvement = improvementData[improvementType];
+                
+                // 计算每吨铁矿石的CO₂排放量
+                const co2PerOre = ore.ironContent * process.efficiency * ore.co2Factor * process.co2Multiplier;
+                
+                // 计算节约的铁矿石量
+                const oreSaved = co2Reduction / co2PerOre;
+                
+                // 计算节约的铁量
+                const ironSaved = oreSaved * ore.ironContent * process.efficiency;
+                
+                // 考虑减排方式的影响因子
+                const effectiveOreSaved = oreSaved * improvement.factor;
+                const effectiveIronSaved = ironSaved * improvement.factor;
+                
+                // 显示节约结果
+                savingResult.textContent = `${effectiveOreSaved.toFixed(2)} 吨`;
+                
+                // 显示详细信息
+                savingDetails.innerHTML = `
+                    <div class="detail-row">
+                        <span class="detail-label">减排方式：</span>
+                        <span class="detail-value"><i class="${improvement.icon}"></i> ${improvement.name}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">目标CO₂减排量：</span>
+                        <span class="detail-value">${co2Reduction.toFixed(2)} 吨</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">每吨矿石CO₂排放：</span>
+                        <span class="detail-value">${co2PerOre.toFixed(3)} 吨CO₂/吨矿石</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">理论节约矿石量：</span>
+                        <span class="detail-value">${oreSaved.toFixed(2)} 吨</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">减排技术效率：</span>
+                        <span class="detail-value">${((1 - improvement.factor) * 100).toFixed(0)}% 额外减排效果</span>
+                    </div>
+                    <div class="detail-row" style="border-bottom: none; font-weight: 800; color: #f39c12;">
+                        <span class="detail-label">实际节约矿石量：</span>
+                        <span class="detail-value">${effectiveOreSaved.toFixed(2)} 吨</span>
+                    </div>
+                `;
+                
+                // 添加对比数据
+                comparisonContainer.innerHTML = `
+                    <div class="comparison-item">
+                        <div class="comparison-value">${effectiveIronSaved.toFixed(2)} 吨</div>
+                        <div class="comparison-label">节约的铁量</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-value">${(effectiveOreSaved * 2.5).toFixed(0)} 辆</div>
+                        <div class="comparison-label">减少的汽车排放</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-value">${(effectiveOreSaved * 0.8).toFixed(0)} 年</div>
+                        <div class="comparison-label">家庭用电碳排放</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-value">${(effectiveOreSaved * 50).toFixed(0)} 棵</div>
+                        <div class="comparison-label">树木年吸收量</div>
+                    </div>
+                `;
+                
+                // 更新节能减排效益说明
+                savingNoteText.textContent = getSavingNote(effectiveOreSaved, co2Reduction, improvement);
+                
+                // 显示结果区域
+                resultSection2.style.display = 'block';
+                
+            } catch (error) {
+                alert('计算过程中出现错误，请检查输入值');
+                console.error(error);
+            }
+        }
+        
+        // CO₂排放说明函数
+        function getCO2Note(co2Amount) {
+            if (co2Amount > 1000) {
+                return `此排放量相当于${(co2Amount/1000).toFixed(1)}千吨CO₂，约等于${(co2Amount/2.3).toFixed(0)}辆汽车一年的排放量。建议考虑采用电炉炼铁或碳捕捉技术。`;
+            } else if (co2Amount > 100) {
+                return `此排放量相当于${(co2Amount/2.3).toFixed(0)}辆汽车一年的排放量。采用直接还原法可减少约30%的CO₂排放。`;
+            } else {
+                return "排放量相对较低，采用清洁能源和高效工艺可进一步降低环境影响。";
+            }
+        }
+        
+        // 节约效益说明函数
+        function getSavingNote(oreSaved, co2Reduction, improvement) {
+            const carEquivalent = (co2Reduction / 2.3).toFixed(0);
+            const treeEquivalent = (co2Reduction / 0.02).toFixed(0);
+            
+            let note = `通过${improvement.name}减排${co2Reduction.toFixed(2)}吨CO₂，相当于：`;
+            note += ` • 减少${carEquivalent}辆汽车一年的碳排放`;
+            note += ` • ${treeEquivalent}棵树一年的CO₂吸收量`;
+            note += ` • 节约${oreSaved.toFixed(2)}吨铁矿石资源`;
+            
+            if (improvement.name === "废钢回收利用") {
+                note += "\n废钢回收是钢铁行业最有效的减排途径之一，可减少70%以上的CO₂排放。";
+            } else if (improvement.name === "碳捕捉技术") {
+                note += "\n碳捕捉技术是钢铁行业实现碳中和的关键技术，具有巨大的减排潜力。";
+            }
+            
+            return note;
+        }
+        
+        // 绑定计算按钮事件
+        calculateBtn1.addEventListener('click', calculateProduction);
+        calculateBtn2.addEventListener('click', calculateSavings);
+        
+        // 输入框回车键支持
+        massInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateProduction();
+            }
+        });
+        
+        co2ReductionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateSavings();
+            }
+        });
+        
+        // 页面加载后自动计算（使用默认值）
+        window.addEventListener('load', function() {
+            calculateProduction();
+            calculateSavings();
+        });
+        
+        // 当选择变化时自动重新计算（标签页1）
+        oreTypeSelect1.addEventListener('change', calculateProduction);
+        processSelect1.addEventListener('change', calculateProduction);
+        massInput.addEventListener('input', function() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(calculateProduction, 500);
+        });
+        
+        // 当选择变化时自动重新计算（标签页2）
+        oreTypeSelect2.addEventListener('change', calculateSavings);
+        processSelect2.addEventListener('change', calculateSavings);
+        co2ReductionInput.addEventListener('input', function() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(calculateSavings, 500);
+        });
+        improvementSelect.addEventListener('change', calculateSavings);
+    </script>
+</body>
+</html>
